@@ -2,22 +2,11 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { EverglowWorld, QualityTier } from '../lib/webgl/EverglowWorld';
 import { NatureAudioEngine } from '../lib/audio/NatureAudioEngine';
-import { GALLERY_RENDERS, REALM_STOPS } from '../data/everglowData';
+import { SCENERIES, SCENERY_BY_ID, SECTION_SCENERY_MAP } from '../data/everglowData';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const FALLBACK_IMAGES: Record<string, string> = {
-  hero: '/renders/01-golden-valley-sanctuary.jpg',
-  explore: '/renders/02-ancient-canopy-glade.jpg',
-  garden: '/renders/03-wildflower-petal-meadow.jpg',
-  sunset: '/renders/04-twilight-alpine-ridges.jpg',
-  water: '/renders/05-emerald-waterfall-cascade.jpg',
-  about: '/renders/01-golden-valley-sanctuary.jpg',
-  gallery: '/renders/04-twilight-alpine-ridges.jpg',
-};
-
 function formatTwilightClock(val: number): string {
-  // 0.0 -> 17:15 (Golden Hour), 1.0 -> 19:45 (Starlight Twilight)
   const totalMinutes = Math.round(17 * 60 + 15 + val * 150);
   const hh = Math.floor(totalMinutes / 60);
   const mm = String(totalMinutes % 60).padStart(2, '0');
@@ -38,7 +27,7 @@ export function initEverglowExperience(): void {
   const loaderBar = document.getElementById('loader-bar');
   const loaderStatus = document.getElementById('loader-status');
   const loaderPct = document.getElementById('loader-pct');
-  const staticFallback = document.getElementById('everglow-static-fallback') as HTMLImageElement | null;
+  const staticFallback = document.getElementById('everglow-static-fallback') as HTMLVideoElement | null;
 
   const hudRealm = document.getElementById('hud-realm');
   const hudCoords = document.getElementById('hud-coords');
@@ -50,7 +39,31 @@ export function initEverglowExperience(): void {
   const audioEngine = new NatureAudioEngine();
   let world: EverglowWorld | null = null;
   let usingFallbackOnly = false;
-  let currentWaterGain = 0.25;
+  let currentWaterGain = 0.55;
+
+  const dockButtons = document.querySelectorAll<HTMLButtonElement>('nav[aria-label="Live Scenery Switcher"] [data-select-scenery]');
+
+  const syncActiveSceneryUI = (sceneryId: string) => {
+    const sc = SCENERY_BY_ID[sceneryId];
+    if (!sc) return;
+    currentWaterGain = sc.waterAudioGain;
+
+    if (hudRealm) hudRealm.textContent = sc.shortName;
+    if (hudCoords) hudCoords.textContent = sc.coordinatesLabel;
+    if (hudElevation) hudElevation.textContent = sc.elevationLabel;
+
+    dockButtons.forEach((btn) => {
+      const isSelected = btn.dataset.selectScenery === sceneryId;
+      btn.setAttribute('aria-pressed', String(isSelected));
+      if (isSelected) {
+        btn.classList.add('bg-[#f5efe2]', 'text-[#070d09]', 'shadow-[0_0_20px_rgba(231,164,75,0.4)]');
+        btn.classList.remove('text-[#dfd8ca]', 'hover:bg-white/10');
+      } else {
+        btn.classList.remove('bg-[#f5efe2]', 'text-[#070d09]', 'shadow-[0_0_20px_rgba(231,164,75,0.4)]');
+        btn.classList.add('text-[#dfd8ca]', 'hover:bg-white/10');
+      }
+    });
+  };
 
   const dismissLoader = () => {
     if (!loaderEl) return;
@@ -58,7 +71,7 @@ export function initEverglowExperience(): void {
     loaderEl.style.pointerEvents = 'none';
     window.setTimeout(() => {
       loaderEl.style.display = 'none';
-    }, 1050);
+    }, 950);
   };
 
   if (stageEl) {
@@ -80,13 +93,16 @@ export function initEverglowExperience(): void {
           },
           onFallback: () => {
             usingFallbackOnly = true;
-            if (staticFallback) staticFallback.style.opacity = '0.88';
+            if (staticFallback) staticFallback.style.opacity = '1';
             dismissLoader();
           },
           onTwilightChange: (val) => {
             if (twilightSlider) twilightSlider.value = String(Math.round(val * 100));
             if (twilightReadout) twilightReadout.textContent = formatTwilightClock(val);
             audioEngine.setEnvironmentState(currentWaterGain, val);
+          },
+          onSceneryChange: (sc) => {
+            syncActiveSceneryUI(sc.id);
           },
         });
         world.init();
@@ -99,60 +115,57 @@ export function initEverglowExperience(): void {
     dismissLoader();
   }
 
-  // Safety timeout so loader never blocks interaction even on ultra-slow connections
-  window.setTimeout(dismissLoader, 5500);
+  window.setTimeout(dismissLoader, 5000);
 
-  // Activate a named realm stop (updates 3D camera, HUD telemetry, audio mix & fallback backdrop)
-  const activateRealm = (realmId: string) => {
-    const stop = REALM_STOPS[realmId];
-    if (!stop) return;
-    currentWaterGain = stop.waterAudioGain;
-
-    if (hudRealm) hudRealm.textContent = stop.label;
-    if (hudCoords) hudCoords.textContent = stop.coordinatesLabel;
-    if (hudElevation) hudElevation.textContent = stop.elevationLabel;
+  const activateScenery = (sceneryId: string) => {
+    const sc = SCENERY_BY_ID[sceneryId];
+    if (!sc) return;
+    syncActiveSceneryUI(sceneryId);
 
     if (world && !usingFallbackOnly) {
-      world.transitionToStop(stop);
-      audioEngine.setEnvironmentState(stop.waterAudioGain, world.getTwilight());
-    } else if (staticFallback && FALLBACK_IMAGES[realmId]) {
-      staticFallback.src = FALLBACK_IMAGES[realmId];
+      world.transitionToScenery(sceneryId);
+      audioEngine.setEnvironmentState(sc.waterAudioGain, world.getTwilight());
+    } else if (staticFallback) {
+      staticFallback.poster = sc.image;
     }
   };
 
-  // GSAP ScrollTrigger for each section
+  // All Scenery Switcher Buttons (Dock, Sceneries Section, Explore Hotspots, Water World, Gallery)
+  document.querySelectorAll<HTMLButtonElement>('[data-select-scenery]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.selectScenery;
+      if (id) activateScenery(id);
+    });
+  });
+
+  // GSAP ScrollTrigger transitions across sections
   const sections = document.querySelectorAll<HTMLElement>('[data-realm-section]');
   sections.forEach((sec) => {
     const realmId = sec.dataset.realmSection;
     if (!realmId) return;
+    const mappedScenery = SECTION_SCENERY_MAP[realmId] || 'twin-waterfalls';
 
     ScrollTrigger.create({
       trigger: sec,
       start: 'top 58%',
       end: 'bottom 42%',
-      onEnter: () => activateRealm(realmId),
-      onEnterBack: () => activateRealm(realmId),
+      onEnter: () => activateScenery(mappedScenery),
+      onEnterBack: () => activateScenery(mappedScenery),
     });
+  });
 
-    // Subtle entrance animation for editorial blocks
-    const contentBox = sec.querySelector('.relative.z-10');
-    if (contentBox) {
-      gsap.fromTo(
-        contentBox,
-        { opacity: 0.15, y: 28 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.9,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: sec,
-            start: 'top 78%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-    }
+  // "Pure View" UI-Toggle Button (hides/shows editorial panels to admire unobstructed scenery!)
+  const btnPureView = document.getElementById('btn-pure-view');
+  let pureViewActive = false;
+  btnPureView?.addEventListener('click', () => {
+    pureViewActive = !pureViewActive;
+    btnPureView.setAttribute('aria-pressed', String(pureViewActive));
+    btnPureView.textContent = pureViewActive ? 'Show Text' : 'Pure View';
+    document.querySelectorAll<HTMLElement>('.everglow-ui-panel').forEach((el) => {
+      el.style.transition = 'opacity 0.45s ease';
+      el.style.opacity = pureViewActive ? '0.02' : '1';
+      el.style.pointerEvents = pureViewActive ? 'none' : '';
+    });
   });
 
   // Audio Toggle Button
@@ -215,25 +228,10 @@ export function initEverglowExperience(): void {
   cadenceBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const val = parseFloat(btn.dataset.petalCadence || '1.0');
-      if (world) {
-        const stop = { ...REALM_STOPS.garden, petalIntensity: val };
-        world.transitionToStop(stop, 1.2);
-        world.triggerPetalGust();
-      }
+      world?.setPetalCadence(val);
+      world?.triggerPetalGust();
       cadenceBtns.forEach((b) => b.classList.remove('border-[#e88d7d]/60', 'text-[#fdfaf3]'));
       btn.classList.add('border-[#e88d7d]/60', 'text-[#fdfaf3]');
-    });
-  });
-
-  // Interactive Micro-Habitat & Gorge Camera Hotspots
-  document.querySelectorAll<HTMLButtonElement>('[data-hotspot-pos]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const posStr = btn.dataset.hotspotPos;
-      const targetStr = btn.dataset.hotspotTarget;
-      if (!posStr || !targetStr || !world) return;
-      const pos = posStr.split(',').map(Number) as [number, number, number];
-      const target = targetStr.split(',').map(Number) as [number, number, number];
-      world.flyToCustomView(pos, target);
     });
   });
 
@@ -259,18 +257,7 @@ export function initEverglowExperience(): void {
 
   document.getElementById('btn-twilight-auto')?.addEventListener('click', () => {
     world?.setManualTwilight(null);
-    activateRealm('sunset');
-  });
-
-  // Gallery "Fly 3D Camera Here" Teleport Buttons
-  document.querySelectorAll<HTMLButtonElement>('[data-teleport-stop]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const stopId = btn.dataset.teleportStop;
-      if (!stopId) return;
-      const targetSec = document.getElementById(stopId);
-      targetSec?.scrollIntoView({ behavior: 'smooth' });
-      activateRealm(stopId);
-    });
+    activateScenery('twilight-falls');
   });
 
   // Gallery Full-Screen Lightbox
@@ -282,8 +269,8 @@ export function initEverglowExperience(): void {
   let activeLbIndex = 0;
 
   const renderLightbox = (index: number) => {
-    activeLbIndex = (index + GALLERY_RENDERS.length) % GALLERY_RENDERS.length;
-    const item = GALLERY_RENDERS[activeLbIndex];
+    activeLbIndex = (index + SCENERIES.length) % SCENERIES.length;
+    const item = SCENERIES[activeLbIndex];
     if (!item) return;
     if (lbImg) {
       lbImg.src = item.image;
@@ -291,7 +278,7 @@ export function initEverglowExperience(): void {
     }
     if (lbTitle) lbTitle.textContent = item.title;
     if (lbMeta) lbMeta.textContent = `${item.cameraSpec} · ${item.renderSpec}`;
-    if (lbCaption) lbCaption.textContent = item.caption;
+    if (lbCaption) lbCaption.textContent = item.description;
   };
 
   document.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]').forEach((btn) => {
