@@ -808,12 +808,16 @@ export class EverglowWorld {
     const perVariant = Math.ceil(totalPetals / variants.length);
 
     variants.forEach((vMesh, vIdx) => {
+      vMesh.updateWorldMatrix(true, false);
+      const bakedGeo = vMesh.geometry.clone();
+      bakedGeo.applyMatrix4(vMesh.matrixWorld);
+
       const mat = (vMesh.material as THREE.MeshStandardMaterial).clone();
       mat.side = THREE.DoubleSide;
       mat.roughness = 0.38;
       mat.emissive = mat.color.clone().multiplyScalar(0.14);
 
-      const inst = new THREE.InstancedMesh(vMesh.geometry, mat, perVariant);
+      const inst = new THREE.InstancedMesh(bakedGeo, mat, perVariant);
       inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       inst.frustumCulled = false;
       this.scene.add(inst);
@@ -863,13 +867,16 @@ export class EverglowWorld {
 
     // 1. Instanced Forest Canopy Trees (Flanking East & West Ridges + Waterfall Crest)
     const treeParts: Array<{ geo: THREE.BufferGeometry; mat: THREE.Material }> = [];
+    treeGltf.scene.updateMatrixWorld(true);
     treeGltf.scene.traverse((c) => {
       if ((c as THREE.Mesh).isMesh) {
         const m = c as THREE.Mesh;
+        const bakedGeo = m.geometry.clone();
+        bakedGeo.applyMatrix4(m.matrixWorld);
         const isCanopy = m.material && (m.material as THREE.Material).name.includes('Canopy');
         const mat = isCanopy ? this.injectWindSway(m.material as THREE.Material, 0.14, 6.0) : (m.material as THREE.Material);
         if (isCanopy) (mat as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
-        treeParts.push({ geo: m.geometry, mat });
+        treeParts.push({ geo: bakedGeo, mat });
       }
     });
 
@@ -901,6 +908,7 @@ export class EverglowWorld {
     // 2. Waterfall Cliffs & Mossy River Boulders (`rocks-cliffs.glb`)
     let cliffMesh: THREE.Mesh | null = null;
     let boulderMesh: THREE.Mesh | null = null;
+    rocksGltf.scene.updateMatrixWorld(true);
     rocksGltf.scene.traverse((c) => {
       if ((c as THREE.Mesh).isMesh) {
         const m = c as THREE.Mesh;
@@ -911,6 +919,8 @@ export class EverglowWorld {
 
     if (cliffMesh) {
       const cm = cliffMesh as THREE.Mesh;
+      const cliffGeo = cm.geometry.clone();
+      cliffGeo.applyMatrix4(cm.matrixWorld);
       const cliffSpots: Array<[number, number, number, number, [number, number, number]]> = [
         [2.6, 2.2, -26.8, 0.38, [1.45, 2.35, 1.4]],
         [10.2, 2.0, -26.5, -0.45, [1.55, 2.5, 1.45]],
@@ -918,7 +928,7 @@ export class EverglowWorld {
         [-0.8, 1.4, -27.8, 0.62, [1.5, 1.85, 1.35]],
         [14.2, 2.6, -25.8, -0.72, [1.75, 2.55, 1.55]],
       ];
-      const cInst = new THREE.InstancedMesh(cm.geometry, cm.material, cliffSpots.length);
+      const cInst = new THREE.InstancedMesh(cliffGeo, cm.material, cliffSpots.length);
       cInst.castShadow = this.quality !== 'eco';
       cInst.receiveShadow = true;
       cliffSpots.forEach(([cx, cy, cz, ry, sc], i) => {
@@ -934,8 +944,10 @@ export class EverglowWorld {
 
     if (boulderMesh) {
       const bm = boulderMesh as THREE.Mesh;
+      const boulderGeo = bm.geometry.clone();
+      boulderGeo.applyMatrix4(bm.matrixWorld);
       const boulderCount = 46;
-      const bInst = new THREE.InstancedMesh(bm.geometry, bm.material, boulderCount);
+      const bInst = new THREE.InstancedMesh(boulderGeo, bm.material, boulderCount);
       bInst.castShadow = this.quality !== 'eco';
       bInst.receiveShadow = true;
       for (let i = 0; i < boulderCount; i++) {
@@ -960,16 +972,19 @@ export class EverglowWorld {
     const floraMult = this.quality === 'ultra' ? 1.0 : this.quality === 'balanced' ? 0.72 : 0.45;
 
     const floraMeshes: THREE.Mesh[] = [];
+    floraGltf.scene.updateMatrixWorld(true);
     floraGltf.scene.traverse((c) => {
       if ((c as THREE.Mesh).isMesh) floraMeshes.push(c as THREE.Mesh);
     });
 
     floraMeshes.forEach((fm, fIdx) => {
+      const bakedFloraGeo = fm.geometry.clone();
+      bakedFloraGeo.applyMatrix4(fm.matrixWorld);
       const count = Math.floor(135 * floraMult);
       const swayMat = this.injectWindSway(fm.material as THREE.Material, 0.055, 0.45);
       (swayMat as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
       (swayMat as THREE.MeshStandardMaterial).alphaTest = 0.35;
-      const inst = new THREE.InstancedMesh(fm.geometry, swayMat, count);
+      const inst = new THREE.InstancedMesh(bakedFloraGeo, swayMat, count);
       for (let i = 0; i < count; i++) {
         const seed = i * 17.31 + fIdx * 91.7;
         const yBl = -28 + ((seed * 13.7) % 47);
@@ -992,6 +1007,7 @@ export class EverglowWorld {
     });
 
     // Hero Blossoms (Multi-material groups -> instance each primitive cleanly in sync)
+    blossomGltf.scene.updateMatrixWorld(true);
     const blossomGroups: THREE.Object3D[] = [...blossomGltf.scene.children];
     blossomGroups.forEach((bRoot, bIdx) => {
       const count = Math.floor(52 * floraMult);
@@ -1013,9 +1029,11 @@ export class EverglowWorld {
       bRoot.traverse((part) => {
         if ((part as THREE.Mesh).isMesh) {
           const pm = part as THREE.Mesh;
+          const bakedBlossomGeo = pm.geometry.clone();
+          bakedBlossomGeo.applyMatrix4(pm.matrixWorld);
           const swayMat = this.injectWindSway(pm.material as THREE.Material, 0.075, 0.55);
           (swayMat as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
-          const inst = new THREE.InstancedMesh(pm.geometry, swayMat, count);
+          const inst = new THREE.InstancedMesh(bakedBlossomGeo, swayMat, count);
           transforms.forEach((mtx, idx) => inst.setMatrixAt(idx, mtx));
           inst.instanceMatrix.needsUpdate = true;
           this.scene.add(inst);
@@ -1052,11 +1070,13 @@ export class EverglowWorld {
         const side = i % 2 === 0 ? -1 : 1;
         const x = riverCenterXFromBlY(yBl) + side * (4.8 + (i % 4) * 1.4);
         const y = approxValleyY(x, z) + 0.85 + (i % 3) * 0.35;
-        clone.scale.setScalar(1.45);
-        this.scene.add(clone);
+        const bfGroup = new THREE.Group();
+        bfGroup.add(clone);
+        bfGroup.scale.setScalar(1.45);
+        this.scene.add(bfGroup);
 
         this.butterflies.push({
-          root: clone as THREE.Group,
+          root: bfGroup,
           wingL,
           wingR,
           anchor: new THREE.Vector3(x, y, z),
@@ -1072,10 +1092,12 @@ export class EverglowWorld {
       const birdCount = 9;
       for (let i = 0; i < birdCount; i++) {
         const bClone = (birdTemplate as THREE.Object3D).clone(true);
-        bClone.scale.setScalar(1.25 + (i % 3) * 0.2);
-        this.scene.add(bClone);
+        const birdGroup = new THREE.Group();
+        birdGroup.add(bClone);
+        birdGroup.scale.setScalar(1.25 + (i % 3) * 0.2);
+        this.scene.add(birdGroup);
         this.birds.push({
-          mesh: bClone,
+          mesh: birdGroup,
           center: new THREE.Vector3(-2 + (i - 4) * 2.6, 17.5 + (i % 3) * 2.2, -44 - i * 2.4),
           radiusX: 16 + (i % 3) * 4,
           radiusZ: 9 + (i % 4) * 3,
