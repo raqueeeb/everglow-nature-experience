@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-obsidian: #060b08;
+    --bg-moss: #0b140e;
+    --ink-ivory: #f5f0e6;
+    --ink-muted: #c4bdb0;
+    --ink-subtle: #8b867a;
+    --accent-gold: #e7a44b;
+    --accent-amber: #d97836;
+    --accent-blossom: #e88d7d;
+    --accent-sage: #7ea172;
+    --glass-surface: rgba(10, 17, 13, 0.56);
+    --glass-border: rgba(245, 240, 230, 0.13);
+  }
+
+  html {
+    background-color: var(--bg-obsidian);
+    color: var(--ink-ivory);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    selection-background-color: rgba(231, 164, 75, 0.28);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-obsidian);
+    color: var(--ink-ivory);
+    overflow-x: hidden;
+    margin: 0;
+  }
+
+  ::selection {
+    background: rgba(231, 164, 75, 0.3);
+    color: #fffaf0;
+  }
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, Cambria, serif;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Subtle organic glass panel without generic template bloat */
+.sanctuary-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(11, 19, 14, 0.68) 0%,
+    rgba(7, 12, 9, 0.46) 100%
+  );
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgba(245, 240, 230, 0.12);
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.55);
+}
+
+.sanctuary-pill {
+  background: rgba(10, 16, 12, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 240, 230, 0.15);
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sanctuary-pill:hover {
+  border-color: rgba(231, 164, 75, 0.55);
+  background: rgba(18, 28, 21, 0.78);
+}
+
+/* Soft readability vignette behind editorial text over live 3D canvas */
+.editorial-scrim-left {
+  background: radial-gradient(
+    ellipse 85% 75% at 22% 50%,
+    rgba(5, 10, 7, 0.72) 0%,
+    rgba(5, 10, 7, 0.34) 55%,
+    rgba(5, 10, 7, 0) 100%
+  );
+}
+
+.editorial-scrim-right {
+  background: radial-gradient(
+    ellipse 85% 75% at 78% 50%,
+    rgba(5, 10, 7, 0.72) 0%,
+    rgba(5, 10, 7, 0.34) 55%,
+    rgba(5, 10, 7, 0) 100%
+  );
+}
+
+/* Custom range slider for Solar Sunset -> Twilight controller */
+input[type='range'].twilight-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #f2b866 0%,
+    #e27542 42%,
+    #7f506d 74%,
+    #1c2747 100%
+  );
+  outline: none;
+}
+
+input[type='range'].twilight-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff7e8;
+  border: 2px solid #e7a44b;
+  box-shadow: 0 0 16px rgba(231, 164, 75, 0.75);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+input[type='range'].twilight-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+/* Subtle cinema grain overlay */
+.film-grain {
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 248, 235, 0.04) 1px, transparent 0);
+  background-size: 3px 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

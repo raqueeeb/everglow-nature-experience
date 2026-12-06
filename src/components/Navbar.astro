@@ -1,0 +1,106 @@
+---
+const navLinks = [
+  { href: '#explore', label: 'Explore' },
+  { href: '#garden', label: 'Flower Garden' },
+  { href: '#sunset', label: 'Sunset' },
+  { href: '#water', label: 'Water World' },
+  { href: '#about', label: 'Story' },
+  { href: '#gallery', label: 'Gallery' },
+];
+---
+
+<header class="fixed top-0 right-0 left-0 z-50 px-4 py-4 sm:px-8 sm:py-5">
+  <nav
+    aria-label="Primary Navigation"
+    class="mx-auto flex max-w-7xl items-center justify-between rounded-full border border-white/12 bg-[#070d09]/62 px-5 py-2.5 backdrop-blur-xl"
+  >
+    <a
+      href="#hero"
+      class="group flex items-center gap-2.5 text-[#f5f0e6] transition-opacity hover:opacity-90"
+    >
+      <span
+        class="inline-block h-2 w-2 rounded-full bg-gradient-to-tr from-[#7ea172] via-[#e7a44b] to-[#e88d7d] transition-transform duration-300 group-hover:scale-125"
+      ></span>
+      <span class="font-editorial text-xl tracking-[0.22em] uppercase">EVERGLOW</span>
+    </a>
+
+    <!-- Desktop Realm Links -->
+    <ul class="hidden items-center gap-7 lg:flex">
+      {
+        navLinks.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              data-nav-link
+              class="text-xs font-medium tracking-[0.16em] uppercase text-[#c9c2b5] transition-colors duration-300 hover:text-[#f6c478]"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <!-- Audio & Render Quality Controls -->
+    <div class="flex items-center gap-2.5">
+      <button
+        id="btn-audio-toggle"
+        type="button"
+        aria-pressed="false"
+        aria-label="Toggle ambient nature audio"
+        class="sanctuary-pill flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium tracking-[0.12em] uppercase text-[#e9e3d7]"
+      >
+        <span class="flex h-3 items-end gap-[2px]" aria-hidden="true">
+          <span id="eq-bar-1" class="h-1 w-[2px] rounded-full bg-[#e7a44b] transition-all duration-300"></span>
+          <span id="eq-bar-2" class="h-2 w-[2px] rounded-full bg-[#e7a44b] transition-all duration-300"></span>
+          <span id="eq-bar-3" class="h-1.5 w-[2px] rounded-full bg-[#e7a44b] transition-all duration-300"></span>
+        </span>
+        <span id="audio-label" class="hidden sm:inline">Sound Off</span>
+      </button>
+
+      <button
+        id="btn-quality-cycle"
+        type="button"
+        title="Cycle real-time WebGL rendering quality"
+        class="sanctuary-pill hidden cursor-pointer rounded-full px-3 py-1.5 font-mono-tech text-[11px] tracking-[0.12em] uppercase text-[#c4bdb0] sm:inline-flex"
+      >
+        <span id="quality-label">Quality: Auto</span>
+      </button>
+
+      <button
+        id="btn-mobile-menu"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Open navigation menu"
+        class="sanctuary-pill inline-flex cursor-pointer items-center justify-center rounded-full p-2 text-[#f5f0e6] lg:hidden"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation Drawer -->
+  <div
+    id="mobile-nav-drawer"
+    class="sanctuary-glass mx-auto mt-2 hidden max-w-md rounded-3xl p-6 lg:hidden"
+  >
+    <ul class="flex flex-col gap-4">
+      {
+        navLinks.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              data-mobile-link
+              class="block py-1 font-editorial text-2xl tracking-[0.08em] text-[#f5f0e6] transition-colors hover:text-[#e7a44b]"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</header>

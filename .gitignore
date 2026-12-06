@@ -1,0 +1,21 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+.astro/
+.vercel/
+
+# Raw unoptimized intermediate GLBs & massive source .blend files
+public/models/raw/
+blender/*.blend
+blender/*.blend1
+blender/assets_glb/
+blender/renders/
+blender/textures_web/
+
+# Environment & OS
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log

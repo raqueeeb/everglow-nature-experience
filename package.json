@@ -1,0 +1,32 @@
+{
+  "name": "everglow-nature-experience",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "EVERGLOW — An immersive real-time 3D WebGL nature sanctuary built with Blender Cycles, Astro, TypeScript, Tailwind CSS v4, Three.js, and GSAP.",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "optimize:models": "node scripts/optimize-models.mjs"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.5.0",
+    "gsap": "^3.12.7",
+    "meshoptimizer": "^0.23.0",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@gltf-transform/cli": "^4.1.0",
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "@gltf-transform/functions": "^4.1.0",
+    "@types/three": "^0.174.0",
+    "sharp": "^0.33.5",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,46 @@
+---
+---
+
+<!-- Persistent Fixed Full-Viewport 3D Living World Stage -->
+<div class="fixed inset-0 z-0 overflow-hidden bg-[#060b08]" aria-hidden="true">
+  <!-- High-resolution Cycles Raytraced Fallback Backdrop (visible while loading or when WebGL is unavailable) -->
+  <img
+    id="everglow-static-fallback"
+    src="/renders/01-golden-valley-sanctuary.jpg"
+    alt=""
+    width="1920"
+    height="1080"
+    decoding="async"
+    fetchpriority="high"
+    class="absolute inset-0 h-full w-full object-cover object-center opacity-55 transition-opacity duration-1000"
+  />
+
+  <!-- Interactive Three.js WebGL Mount -->
+  <div id="everglow-webgl-stage" class="absolute inset-0 h-full w-full"></div>
+
+  <!-- Subtle atmospheric vignette & micro film grain -->
+  <div
+    class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_38%,rgba(4,8,6,0.62)_100%)]"
+  >
+  </div>
+  <div class="film-grain absolute inset-0 opacity-45"></div>
+</div>
+
+<!-- Subtle Live Sanctuary Telemetry HUD (Bottom Left) -->
+<aside
+  aria-label="Sanctuary environmental telemetry"
+  class="pointer-events-none fixed bottom-5 left-6 z-30 hidden items-center gap-4 rounded-full border border-white/10 bg-[#070d09]/65 px-4 py-2 backdrop-blur-md lg:flex"
+>
+  <span class="h-1.5 w-1.5 rounded-full bg-[#e7a44b] shadow-[0_0_8px_#e7a44b]"></span>
+  <span id="hud-realm" class="font-mono-tech text-[11px] tracking-[0.16em] uppercase text-[#f5f0e6]">
+    Sanctuary Vista
+  </span>
+  <span class="text-white/20">·</span>
+  <span id="hud-coords" class="font-mono-tech text-[11px] text-[#b8b1a3]">
+    14°38′N · 121°04′E
+  </span>
+  <span class="text-white/20">·</span>
+  <span id="hud-elevation" class="font-mono-tech text-[11px] text-[#e7a44b]">
+    412 m ASL
+  </span>
+</aside>

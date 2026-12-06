@@ -1,0 +1,92 @@
+---
+---
+
+<section
+  id="sunset"
+  data-realm-section="sunset"
+  class="relative flex min-h-screen items-center py-28"
+>
+  <div class="editorial-scrim-right pointer-events-none absolute inset-0"></div>
+
+  <div class="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-6 sm:px-10 lg:grid-cols-12">
+    <div class="lg:col-span-6"></div>
+
+    <div class="lg:col-span-6">
+      <p class="font-mono-tech text-xs tracking-[0.24em] uppercase text-[#e7a44b]">
+        03 · Sunset Experience
+      </p>
+      <h2 class="mt-3 font-editorial text-4xl leading-[1.06] text-[#fdfaf3] sm:text-6xl">
+        From Molten Gold to <span class="italic text-[#b79be8]">Starlit Twilight</span>
+      </h2>
+      <p class="mt-5 text-base leading-relaxed font-light text-[#d2cbc0]">
+        High on the western ridge, watch the sun dip behind jagged alpine granite peaks. As amber rays soften into lavender dusk, stars emerge overhead and bioluminescent fireflies awaken along the valley floor.
+      </p>
+
+      <!-- Live Interactive Sunset-to-Twilight Controller -->
+      <div class="sanctuary-glass mt-8 rounded-3xl p-6 sm:p-7">
+        <div class="flex items-center justify-between">
+          <label
+            for="twilight-scrubber"
+            class="font-mono-tech text-xs tracking-[0.2em] uppercase text-[#f6c478]"
+          >
+            Solar Progression
+          </label>
+          <span
+            id="twilight-readout"
+            class="font-mono-tech text-xs tracking-[0.15em] text-[#e5ded0]"
+          >
+            18:12 · Amber Dusk
+          </span>
+        </div>
+
+        <input
+          id="twilight-scrubber"
+          type="range"
+          min="0"
+          max="100"
+          value="62"
+          class="twilight-slider mt-5 w-full cursor-pointer"
+          aria-label="Transition sky from golden hour sunset to twilight"
+        />
+
+        <div class="mt-2.5 flex justify-between font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[#999285]">
+          <span>Golden Hour</span>
+          <span>Molten Sunset</span>
+          <span>Rose Dusk</span>
+          <span>Twilight</span>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            data-twilight-preset="0.06"
+            class="sanctuary-pill cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] tracking-[0.14em] uppercase text-[#e9e3d7]"
+          >
+            17:15 Sunlit Gold
+          </button>
+          <button
+            type="button"
+            data-twilight-preset="0.45"
+            class="sanctuary-pill cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] tracking-[0.14em] uppercase text-[#e9e3d7]"
+          >
+            18:05 Crimson Saddle
+          </button>
+          <button
+            type="button"
+            data-twilight-preset="0.92"
+            class="sanctuary-pill cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] tracking-[0.14em] uppercase text-[#e9e3d7]"
+          >
+            19:30 Starlight & Fireflies
+          </button>
+          <button
+            type="button"
+            id="btn-twilight-auto"
+            class="sanctuary-pill cursor-pointer rounded-full px-3.5 py-1.5 font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[#a69f91]"
+          >
+            Follow Scroll
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

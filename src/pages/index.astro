@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LoadingScreen from '../components/LoadingScreen.astro';
+import WebGLStage from '../components/WebGLStage.astro';
+import Navbar from '../components/Navbar.astro';
+import HeroSection from '../components/HeroSection.astro';
+import ExploreSection from '../components/ExploreSection.astro';
+import FlowerGardenSection from '../components/FlowerGardenSection.astro';
+import SunsetSection from '../components/SunsetSection.astro';
+import WaterWorldSection from '../components/WaterWorldSection.astro';
+import AboutSection from '../components/AboutSection.astro';
+import GallerySection from '../components/GallerySection.astro';
+import FooterSection from '../components/FooterSection.astro';
+---
+
+<BaseLayout>
+  <LoadingScreen />
+  <WebGLStage />
+  <Navbar />
+
+  <main id="main-experience" class="relative z-10">
+    <HeroSection />
+    <ExploreSection />
+    <FlowerGardenSection />
+    <SunsetSection />
+    <WaterWorldSection />
+    <AboutSection />
+    <GallerySection />
+  </main>
+
+  <FooterSection />
+
+  <script>
+    import { initEverglowExperience } from '../scripts/experienceController';
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initEverglowExperience, { once: true });
+    } else {
+      initEverglowExperience();
+    }
+  </script>
+</BaseLayout>
