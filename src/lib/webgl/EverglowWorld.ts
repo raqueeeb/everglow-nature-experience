@@ -209,7 +209,8 @@ export class EverglowWorld {
     if (cached) return cached;
 
     const tex = await this.texLoader.loadAsync(scenery.image);
-    tex.colorSpace = THREE.SRGBColorSpace;
+    // Keep pre-graded Blender AgX sRGB values untouched in custom ShaderMaterial (prevents double-gamma shadow darkening!)
+    tex.colorSpace = THREE.NoColorSpace;
     tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
     tex.generateMipmaps = false;
@@ -326,10 +327,10 @@ export class EverglowWorld {
           // 2. Live River & Mirror Lagoon Horizontal Ripple Refraction!
           float riverMask = (1.0 - smoothstep(waterMaxV - 0.08, waterMaxV + 0.04, baseUv.y)) * (1.0 - wfMask);
           if (riverMask > 0.001) {
-            float rip1 = sin(baseUv.y * 130.0 + uTime * 2.6 + baseUv.x * 24.0);
-            float rip2 = cos(baseUv.y * 78.0 - uTime * 1.9 - baseUv.x * 18.0);
-            sampleUv.x += (rip1 + rip2 * 0.6) * 0.0022 * riverMask;
-            sampleUv.y += rip1 * 0.0010 * riverMask;
+            float rip1 = sin(baseUv.y * 140.0 + uTime * 2.4 + baseUv.x * 20.0);
+            float rip2 = cos(baseUv.y * 85.0 - uTime * 1.7 - baseUv.x * 14.0);
+            sampleUv.x += (rip1 + rip2 * 0.5) * 0.00085 * riverMask;
+            sampleUv.y += rip1 * 0.00045 * riverMask;
           }
 
           vec3 col = texture2D(tex, clamp(sampleUv, 0.002, 0.998)).rgb;
@@ -375,16 +376,19 @@ export class EverglowWorld {
             col = mix(col, col * duskTint * 0.78, duskAmt * 0.85);
           }
 
-          // Twinkling stars in upper sky during deep twilight
+          // Pinpoint circular twinkling stars in upper sky during deep twilight
           if (uTwilight > 0.45 && uv.y > 0.68) {
             float skyLum = dot(col, vec3(0.333));
-            if (skyLum < 0.35) {
-              vec2 sGrid = floor(uv * vec2(320.0, 180.0));
+            if (skyLum < 0.42) {
+              vec2 starSpace = uv * vec2(460.0, 260.0);
+              vec2 sGrid = floor(starSpace);
+              vec2 sFrac = fract(starSpace) - 0.5;
               float st = hash(sGrid);
-              if (st > 0.9965) {
+              if (st > 0.9955) {
+                float disc = smoothstep(0.38, 0.05, length(sFrac));
                 float tw = 0.55 + 0.45 * sin(uTime * 2.7 + st * 95.0);
                 float vis = smoothstep(0.45, 0.92, uTwilight) * smoothstep(0.68, 0.86, uv.y);
-                col += vec3(0.86, 0.92, 1.0) * tw * vis * 0.75;
+                col += vec3(0.88, 0.93, 1.0) * disc * tw * vis * 0.85;
               }
             }
           }
